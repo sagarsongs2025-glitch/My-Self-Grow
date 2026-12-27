@@ -169,7 +169,7 @@ fun stringsFor(isHindi: Boolean): AppStrings = if (isHindi) HindiStrings else En
 
 val EnglishStrings = AppStrings(
     isHindi = false,
-    appTitle = "MY BETTER SELF",
+    appTitle = "MY LIFE GROWTH",
     tagline = "Better than yesterday, every day.",
     langToggle = "EN / हिं",
     dateLabel = "Date",
@@ -341,7 +341,7 @@ val EnglishStrings = AppStrings(
 
 val HindiStrings = AppStrings(
     isHindi = true,
-    appTitle = "MY BETTER SELF",
+    appTitle = "MY LIFE GROWTH",
     tagline = "आज का मैं, कल से बेहतर।",
     langToggle = "EN / हिं",
     dateLabel = "तारीख़",

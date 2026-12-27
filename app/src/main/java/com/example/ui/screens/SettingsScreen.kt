@@ -323,7 +323,7 @@ fun SettingsScreen(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Button(
-                    onClick = { exportJsonLauncher.launch("my-better-self-${todayDateString()}.json") },
+                    onClick = { exportJsonLauncher.launch("my-life-growth-${todayDateString()}.json") },
                     shape = RoundedCornerShape(12.dp),
                     modifier = Modifier.weight(1f).testTag("export_json_button"),
                 ) {
@@ -332,7 +332,7 @@ fun SettingsScreen(
                     Text(strings.exportJson)
                 }
                 Button(
-                    onClick = { exportCsvLauncher.launch("my-better-self-${todayDateString()}.csv") },
+                    onClick = { exportCsvLauncher.launch("my-life-growth-${todayDateString()}.csv") },
                     shape = RoundedCornerShape(12.dp),
                     colors = ButtonDefaults.buttonColors(
                         containerColor = BurnishedGold,

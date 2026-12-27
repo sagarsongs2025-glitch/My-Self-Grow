@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">My Better Self</string>
+    <string name="app_name">My Life Growth</string>
     <string name="reminder_channel_name">Daily Journal Reminders</string>
     <string name="reminder_channel_desc">Gentle morning, afternoon, and night reminders for reflection.</string>
 </resources>
