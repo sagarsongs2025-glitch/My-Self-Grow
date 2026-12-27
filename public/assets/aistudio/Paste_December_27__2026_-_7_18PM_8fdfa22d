@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MY BETTER SELF — आज का मैं, कल से बेहतर।</title>
+  <meta name="theme-color" content="#143326" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --green-dark: #102a1f; --green-main: #1b4332; --green-soft: #2d6a4f; --green-tint: #eaf1ed;
+      --beige-bg: #f6f1e7; --beige-card: #fffdf9; --beige-border: #e5dccb;
+      --gold: #c9a227; --gold-soft: #f5ecd1; --text-main: #1f2924; --text-muted: #5f6f67;
+      --danger: #b4413c; --shadow: 0 4px 16px rgba(16, 42, 31, 0.08); --radius: 16px;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans Devanagari", sans-serif; background: var(--beige-bg); color: var(--text-main); padding-bottom: 84px; min-height: 100vh; }
+    #pin-overlay { position: fixed; inset: 0; background: var(--green-dark); color: #fff; display: none; flex-direction: column; align-items: center; justify-content: center; z-index: 9999; padding: 24px; text-align: center; }
+    #pin-overlay.active { display: flex; }
+    #pin-input { width: 180px; padding: 12px; font-size: 1.5rem; text-align: center; letter-spacing: 8px; border-radius: 12px; border: 2px solid var(--gold); background: rgba(255,255,255,0.1); color: #fff; outline: none; margin-bottom: 14px; }
+    header { background: linear-gradient(135deg, var(--green-dark), var(--green-main)); color: #fff; padding: 16px 18px 18px; position: sticky; top: 0; z-index: 100; }
+    .header-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.15rem; letter-spacing: 0.8px; color: var(--gold); font-weight: 700; }
+    .brand p { font-size: 0.78rem; color: #e8e1d3; margin-top: 2px; }
+    .lang-btn { background: rgba(255,255,255,0.12); color: #fff; border: 1px solid rgba(201,162,39,0.6); border-radius: 20px; padding: 6px 12px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    main { max-width: 720px; margin: 0 auto; padding: 16px; }
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+    .card { background: var(--beige-card); border: 1px solid var(--beige-border); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); }
+    .card-title { font-size: 1rem; font-weight: 700; color: var(--green-dark); display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .badge { background: var(--gold-soft); color: #7a5f08; border: 1px solid rgba(201,162,39,0.35); font-size: 0.74rem; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+    .score-hero { background: linear-gradient(135deg, var(--green-main), var(--green-dark)); color: #fff; border: none; }
+    .score-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+    .score-circle { width: 96px; height: 96px; border-radius: 50%; border: 6px solid var(--gold); display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .score-circle .num { font-size: 1.9rem; font-weight: 800; line-height: 1; }
+    .stat-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+    .stat-box { background: rgba(255,255,255,0.09); border-radius: 12px; padding: 10px 8px; text-align: center; }
+    .stat-box .val { font-size: 1.1rem; font-weight: 700; color: var(--gold); }
+    .stat-box .lbl { font-size: 0.7rem; opacity: 0.85; margin-top: 2px; }
+    .quick-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .quick-btn { background: var(--green-tint); border: 1px solid #cfe0d6; border-radius: 12px; padding: 12px; text-align: left; cursor: pointer; color: var(--green-dark); font-weight: 600; font-size: 0.84rem; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 0.84rem; font-weight: 600; color: var(--green-dark); margin-bottom: 5px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--beige-border); background: #fff; font-size: 0.9rem; color: var(--text-main); outline: none; font-family: inherit; }
+    textarea { min-height: 76px; resize: vertical; }
+    .range-wrap { display: flex; align-items: center; gap: 10px; }
+    input[type="range"] { flex: 1; accent-color: var(--green-main); }
+    .range-val { min-width: 30px; text-align: center; font-weight: 700; background: var(--green-tint); padding: 2px 6px; border-radius: 8px; font-size: 0.82rem; }
+    .btn { background: var(--green-main); color: #fff; border: none; border-radius: 10px; padding: 11px 16px; font-size: 0.88rem; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn-gold { background: var(--gold); color: var(--green-dark); }
+    .btn-outline { background: transparent; color: var(--green-main); border: 1px solid var(--green-main); }
+    .btn-danger { background: var(--danger); color: #fff; }
+    .btn-block { width: 100%; }
+    .btn-sm { padding: 7px 11px; font-size: 0.78rem; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .pill-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .pill { white-space: nowrap; padding: 8px 13px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; border: 1px solid var(--beige-border); background: #fff; color: var(--text-muted); cursor: pointer; }
+    .pill.active { background: var(--green-main); color: #fff; border-color: var(--green-main); }
+    .bar-item { margin-bottom: 9px; }
+    .bar-head { display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 4px; font-weight: 600; }
+    .bar-track { height: 8px; background: #e8e2d5; border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--green-soft), var(--gold)); border-radius: 999px; }
+    .breath-box { text-align: center; padding: 16px; background: var(--green-tint); border-radius: 14px; margin-top: 10px; }
+    .breath-circle { width: 96px; height: 96px; border-radius: 50%; margin: 10px auto; background: radial-gradient(circle, var(--green-soft), var(--green-dark)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; transition: transform 1s ease; }
+    .chip-list { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+    .chip-item { display: flex; justify-content: space-between; align-items: center; background: #f8f5ee; border: 1px solid var(--beige-border); border-radius: 10px; padding: 8px 10px; font-size: 0.84rem; }
+    .chip-item button { background: none; border: none; color: var(--danger); font-weight: 700; cursor: pointer; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 10px; }
+    .cal-dow { text-align: center; font-size: 0.72rem; font-weight: 700; color: var(--text-muted); }
+    .cal-day { aspect-ratio: 1; border-radius: 10px; border: 1px solid var(--beige-border); background: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-size: 0.78rem; cursor: pointer; }
+    .cal-day.empty { background: transparent; border: none; cursor: default; }
+    .cal-day.has-entry { background: var(--green-tint); border-color: var(--green-soft); font-weight: 700; }
+    .cal-day.selected { border: 2px solid var(--gold); }
+    .history-item { border-left: 4px solid var(--gold); background: #fff; padding: 10px 12px; border-radius: 8px; margin-bottom: 8px; font-size: 0.84rem; border: 1px solid var(--beige-border); border-left-width: 4px; }
+    #toast { position: fixed; bottom: 88px; left: 50%; transform: translateX(-50%); background: var(--green-dark); color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; opacity: 0; pointer-events: none; transition: opacity 0.25s ease; z-index: 500; }
+    #toast.show { opacity: 1; }
+    nav.bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: var(--beige-card); border-top: 1px solid var(--beige-border); display: grid; grid-template-columns: repeat(5, 1fr); height: 68px; z-index: 200; }
+    .nav-btn { background: none; border: none; color: var(--text-muted); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 0.68rem; font-weight: 600; cursor: pointer; }
+    .nav-btn.active { color: var(--green-main); }
+    .note-text { font-size: 0.78rem; color: var(--text-muted); line-height: 1.45; }
+    .date-bar { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+  <div id="pin-overlay">
+    <h1 style="color:var(--gold);margin-bottom:8px;">MY BETTER SELF</h1>
+    <p style="margin-bottom:16px;">Enter 4-digit PIN</p>
+    <input type="password" id="pin-input" maxlength="4" inputmode="numeric" placeholder="••••" />
+    <div id="pin-error" style="color:#ff8e8e;margin-bottom:10px;"></div>
+    <button class="btn btn-gold" onclick="unlockApp()">Unlock</button>
+  </div>
+
+  <header>
+    <div class="header-top">
+      <div class="brand">
+        <h1>MY BETTER SELF</h1>
+        <p>आज का मैं, कल से बेहतर।</p>
+      </div>
+      <button class="lang-btn" onclick="toggleLang()">EN / हिं</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="date-bar">
+      <span class="badge">Date</span>
+      <input type="date" id="active-date" onchange="changeActiveDate(this.value)" />
+      <button class="btn btn-sm btn-outline" onclick="goToday()">Today</button>
+    </div>
+
+    <section id="tab-home" class="tab-view active">
+      <div class="card score-hero">
+        <div class="score-row">
+          <div>
+            <h2 id="home-greeting">नमस्ते, आगे बढ़ते रहें!</h2>
+            <p id="home-date-label" style="font-size:0.82rem;opacity:0.85;"></p>
+            <p id="home-pending" style="color:var(--gold);margin-top:6px;font-size:0.82rem;font-weight:600;"></p>
+          </div>
+          <div class="score-circle"><span class="num" id="home-score">0</span><span style="font-size:0.72rem;opacity:0.8;">/ 100</span></div>
+        </div>
+        <div class="stat-strip">
+          <div class="stat-box"><div class="val" id="home-streak">0</div><div class="lbl">Streak</div></div>
+          <div class="stat-box"><div class="val" id="home-done">0/6</div><div class="lbl">Sections</div></div>
+          <div class="stat-box"><div class="val" id="home-month-avg">0</div><div class="lbl">Month Avg</div></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-title"><span>Daily Thought</span><span class="badge">Focus</span></div><p id="home-quote" style="font-style:italic;"></p></div>
+      <div class="card"><div class="card-title"><span>Score Breakdown</span><span class="badge" id="home-score-badge">0/100</span></div><div id="score-breakdown-list"></div></div>
+      <div class="card">
+        <div class="card-title"><span>Quick Start</span></div>
+        <div class="quick-grid">
+          <button class="quick-btn" onclick="openTrack('loa')">✨ LOA Tracker</button>
+          <button class="quick-btn" onclick="openTrack('fear')">🛡️ Fear Tracker</button>
+          <button class="quick-btn" onclick="openTrack('mind')">🌿 Mindfulness</button>
+          <button class="quick-btn" onclick="switchTab('diary')">🌙 Night Diary</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="tab-track" class="tab-view">
+      <div class="pill-bar">
+        <button class="pill active" id="pill-loa" onclick="openTrack('loa')">✨ LOA (20)</button>
+        <button class="pill" id="pill-fear" onclick="openTrack('fear')">🛡️ Fear (15)</button>
+        <button class="pill" id="pill-mind" onclick="openTrack('mind')">🌿 Mind (20)</button>
+        <button class="pill" id="pill-learn" onclick="openTrack('learn')">📚 Learn (20)</button>
+        <button class="pill" id="pill-grat" onclick="openTrack('grat')">🙏 Gratitude (15)</button>
+      </div>
+
+      <div id="track-loa" class="track-pane card">
+        <div class="card-title"><span>Law of Attraction</span><span class="badge" id="pts-loa">0/20</span></div>
+        <div id="loa-sliders"></div>
+        <div class="field"><label>What did I visualize & what practical action did I take?</label><textarea id="loa-journal" oninput="saveCurrentEntry()"></textarea></div>
+        <button class="btn btn-block" onclick="saveCurrentEntry(true)">Save LOA</button>
+      </div>
+
+      <div id="track-fear" class="track-pane card" style="display:none;">
+        <div class="card-title"><span>Fear & Overthinking</span><span class="badge" id="pts-fear">0/15</span></div>
+        <div class="field"><label>What did I fear today?</label><textarea id="fear-what" oninput="saveCurrentEntry()"></textarea></div>
+        <div class="field"><label>Reality or Imagination?</label><select id="fear-reality" onchange="saveCurrentEntry()"><option value="">-- Select --</option><option value="imagination">Imagination</option><option value="reality">Reality</option><option value="both">Both</option></select></div>
+        <div class="field"><label>Did I avoid anything?</label><input type="text" id="fear-avoid" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Uncomfortable situation faced?</label><input type="text" id="fear-uncomf" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>How did I control worrying?</label><textarea id="fear-worry" oninput="saveCurrentEntry()"></textarea></div>
+        <div class="field"><label>Fear Management (1–10)</label><div class="range-wrap"><input type="range" min="1" max="10" value="5" id="fear-rating" oninput="updateRange('fear-rating');saveCurrentEntry()" /><span class="range-val" id="val-fear-rating">5</span></div></div>
+        <div class="field"><label>Fear I Faced Today</label><textarea id="fear-faced" oninput="saveCurrentEntry()"></textarea></div>
+        <button class="btn btn-block" onclick="saveCurrentEntry(true)">Save Fear</button>
+      </div>
+
+      <div id="track-mind" class="track-pane card" style="display:none;">
+        <div class="card-title"><span>Mindfulness</span><span class="badge" id="pts-mind">0/20</span></div>
+        <div id="mind-sliders"></div>
+        <div class="field"><label>Mindfulness Rating (1–10)</label><div class="range-wrap"><input type="range" min="1" max="10" value="5" id="mind-rating" oninput="updateRange('mind-rating');saveCurrentEntry()" /><span class="range-val" id="val-mind-rating">5</span></div></div>
+        <div class="breath-box">
+          <strong>4-4-4-4 Box Breathing</strong>
+          <div class="breath-circle" id="breath-circle">Ready</div>
+          <p class="note-text" id="breath-step">Press Start</p>
+          <div class="btn-row" style="justify-content:center;margin-top:10px;">
+            <button class="btn btn-sm" onclick="startBreathing()">Start</button>
+            <button class="btn btn-sm btn-outline" onclick="stopBreathing()">Stop</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="track-learn" class="track-pane card" style="display:none;">
+        <div class="card-title"><span>Learning & Achievements</span><span class="badge" id="pts-learn">0/20</span></div>
+        <div class="field"><label>New Learnings</label><div class="btn-row"><input type="text" id="learn-input" style="flex:1;" /><button class="btn btn-sm" onclick="addMultiItem('learnings','learn-input')">+</button></div><div class="chip-list" id="list-learnings"></div></div>
+        <div class="field"><label>Achievements</label><div class="btn-row"><input type="text" id="ach-input" style="flex:1;" /><button class="btn btn-sm" onclick="addMultiItem('achievements','ach-input')">+</button></div><div class="chip-list" id="list-achievements"></div></div>
+        <div class="field"><label>Skill practiced</label><input type="text" id="learn-skill" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Task completed</label><input type="text" id="learn-task" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Biggest achievement</label><input type="text" id="learn-big" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Mistake & lesson</label><input type="text" id="learn-mlearn" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Goal action</label><input type="text" id="learn-goal" oninput="saveCurrentEntry()" /></div>
+        <button class="btn btn-block" onclick="saveCurrentEntry(true)">Save Learning</button>
+      </div>
+
+      <div id="track-grat" class="track-pane card" style="display:none;">
+        <div class="card-title"><span>Gratitude Journal</span><span class="badge" id="pts-grat">0/15</span></div>
+        <div class="field"><label>1. Grateful for</label><input type="text" id="grat-1" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>2. Grateful for</label><input type="text" id="grat-2" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>3. Grateful for</label><input type="text" id="grat-3" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Person</label><input type="text" id="grat-person" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Taken for granted</label><input type="text" id="grat-granted" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Beautiful moment</label><input type="text" id="grat-moment" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Why I feel grateful</label><textarea id="grat-why" oninput="saveCurrentEntry()"></textarea></div>
+        <button class="btn btn-block" onclick="saveCurrentEntry(true)">Save Gratitude</button>
+        <div class="field" style="margin-top:12px;"><label>Search Gratitude</label><input type="text" id="grat-search" oninput="renderGratitudeHistory()" /></div>
+        <div id="grat-history-list"></div>
+      </div>
+    </section>
+
+    <section id="tab-diary" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>🌙 Night Diary</span><span class="badge" id="pts-diary">0/10</span></div>
+        <p class="note-text" id="diary-autosave-meta" style="margin-bottom:8px;">Auto-saved locally</p>
+        <div class="field"><label>How was my day?</label><input type="text" id="diary-how" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Best experiences</label><textarea id="diary-best" oninput="saveCurrentEntry()"></textarea></div>
+        <div class="field"><label>What did I learn about myself?</label><textarea id="diary-self" oninput="saveCurrentEntry()"></textarea></div>
+        <div class="field"><label>Intention for tomorrow</label><input type="text" id="diary-intent" oninput="saveCurrentEntry()" /></div>
+        <div class="field"><label>Free writing</label><textarea id="diary-free" style="min-height:120px;" oninput="saveCurrentEntry()"></textarea></div>
+        <div class="btn-row"><button class="btn" style="flex:1;" onclick="saveCurrentEntry(true)">Save Diary</button><button class="btn btn-danger btn-sm" onclick="deleteCurrentDay()">Delete</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>📅 Calendar</span></div>
+        <input type="month" id="cal-month" style="max-width:180px;" onchange="renderCalendar()" />
+        <div class="cal-grid" id="cal-grid"></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>Search Diary</span></div>
+        <input type="text" id="diary-search" oninput="renderDiaryHistory()" />
+        <div id="diary-history-list" style="margin-top:10px;"></div>
+      </div>
+    </section>
+
+    <section id="tab-progress" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>📊 Growth Trends</span></div>
+        <div class="pill-bar">
+          <button class="pill active" id="rng-7" onclick="setRange(7)">7D</button>
+          <button class="pill" id="rng-30" onclick="setRange(30)">30D</button>
+          <button class="pill" id="rng-90" onclick="setRange(90)">90D</button>
+          <button class="pill" id="rng-365" onclick="setRange(365)">365D</button>
+        </div>
+        <canvas id="trendChart" height="200"></canvas>
+      </div>
+      <div class="card"><div class="card-title"><span>Category Averages</span></div><canvas id="catChart" height="200"></canvas></div>
+      <div class="card">
+        <div class="card-title"><span>Compare Two Months</span></div>
+        <div class="btn-row" style="margin-bottom:8px;"><input type="month" id="cmp-m1" style="flex:1;" onchange="renderComparison()" /><input type="month" id="cmp-m2" style="flex:1;" onchange="renderComparison()" /></div>
+        <div id="cmp-result" class="note-text"></div>
+      </div>
+    </section>
+
+    <section id="tab-settings" class="tab-view">
+      <div class="card">
+        <div class="card-title"><span>⏰ Reminders</span></div>
+        <div class="field"><label>Morning</label><input type="time" id="rem-morning" onchange="saveSettings()" /></div>
+        <div class="field"><label>Afternoon</label><input type="time" id="rem-afternoon" onchange="saveSettings()" /></div>
+        <div class="field"><label>Night</label><input type="time" id="rem-night" onchange="saveSettings()" /></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>🔒 PIN Lock</span></div>
+        <div class="btn-row"><input type="password" id="new-pin" maxlength="4" placeholder="4-digit PIN" style="flex:1;" /><button class="btn btn-sm" onclick="setPin()">Set</button><button class="btn btn-sm btn-outline" onclick="clearPin()">Clear</button></div>
+      </div>
+      <div class="card">
+        <div class="card-title"><span>💾 Backup & Export</span></div>
+        <div class="btn-row" style="margin-bottom:10px;"><button class="btn btn-sm" onclick="exportJSON()">JSON</button><button class="btn btn-sm btn-gold" onclick="exportCSV()">CSV</button></div>
+        <input type="file" accept=".json" onchange="importJSON(event)" />
+        <button class="btn btn-danger btn-sm btn-block" style="margin-top:10px;" onclick="wipeAllData()">Delete All Data</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="toast">Saved!</div>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" id="nav-home" onclick="switchTab('home')">🏠<span>Home</span></button>
+    <button class="nav-btn" id="nav-track" onclick="switchTab('track')">✨<span>Track</span></button>
+    <button class="nav-btn" id="nav-diary" onclick="switchTab('diary')">📔<span>Diary</span></button>
+    <button class="nav-btn" id="nav-progress" onclick="switchTab('progress')">📊<span>Progress</span></button>
+    <button class="nav-btn" id="nav-settings" onclick="switchTab('settings')">⚙️<span>Settings</span></button>
+  </nav>
+
+<script>
+const STORAGE_KEY = 'mbs_v1', SETTINGS_KEY = 'mbs_set_v1';
+const QUOTES = ["हर दिन 1% बेहतर बनना ही सबसे बड़ी जीत है।", "Small consistent actions transform your year.", "Gratitude turns what we have into enough."];
+const LOA_QS = ['Visualize goals clarity', 'Affirmations time', 'Belief in abilities', 'Positive mindset', 'Practical action', 'Avoid negative thinking'];
+const MIND_QS = ['Present focus', 'Calm about past', 'Calm about future', 'Enjoy ordinary moments', 'Attentive conversation'];
+let entries = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+let settings = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{"lang":"hi","pin":""}');
+let activeDate = todayStr(), chartRange = 7, trendChartObj = null, catChartObj = null, breathTimer = null;
+
+function todayStr() { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function emptyEntry() { return { loa:{q:[5,5,5,5,5,5],journal:'',touched:false}, fear:{what:'',reality:'',avoid:'',uncomf:'',worry:'',rating:5,faced:'',touched:false}, mind:{q:[5,5,5,5,5],rating:5,touched:false}, learn:{learnings:[],achievements:[],skill:'',task:'',big:'',mlearn:'',goal:''}, grat:{g1:'',g2:'',g3:'',person:'',granted:'',moment:'',why:''}, diary:{how:'',best:'',self:'',intent:'',free:'',updatedAt:''} }; }
+function getEntry(ds) { const b = emptyEntry(), c = entries[ds]||{}; return { loa:{...b.loa,...(c.loa||{})}, fear:{...b.fear,...(c.fear||{})}, mind:{...b.mind,...(c.mind||{})}, learn:{...b.learn,...(c.learn||{})}, grat:{...b.grat,...(c.grat||{})}, diary:{...b.diary,...(c.diary||{})} }; }
+function calcScores(e) {
+  const loa = (e.loa.touched||e.loa.journal.trim()) ? Math.min(20, Math.round((e.loa.q.reduce((a,b)=>a+b,0)/60)*14 + (e.loa.journal.trim()?6:0))) : 0;
+  const fCnt = [e.fear.what,e.fear.worry,e.fear.faced,e.fear.avoid,e.fear.uncomf].filter(x=>x&&x.trim()).length;
+  const fear = (e.fear.touched||fCnt>0) ? Math.min(15, Math.round((e.fear.rating/10)*6 + Math.min(fCnt,3)*3)) : 0;
+  const mind = e.mind.touched ? Math.min(20, Math.round(((e.mind.q.reduce((a,b)=>a+b,0)+e.mind.rating)/60)*20)) : 0;
+  const lCnt = (e.learn.learnings.length+e.learn.achievements.length) + [e.learn.skill,e.learn.task,e.learn.big,e.learn.mlearn,e.learn.goal].filter(x=>x&&x.trim()).length;
+  const learn = lCnt>0 ? Math.min(20, lCnt*3) : 0;
+  const gCnt = [e.grat.g1,e.grat.g2,e.grat.g3,e.grat.person,e.grat.granted,e.grat.moment,e.grat.why].filter(x=>x&&x.trim()).length;
+  const grat = gCnt>0 ? Math.min(15, gCnt*3) : 0;
+  const dCnt = [e.diary.how,e.diary.best,e.diary.self,e.diary.intent,e.diary.free].filter(x=>x&&x.trim()).length;
+  const diary = dCnt>0 ? Math.min(10, dCnt*2) : 0;
+  const total = loa+fear+mind+learn+grat+diary;
+  const done = [loa,fear,mind,learn,grat,diary].filter(x=>x>0).length;
+  return { loa,fear,mind,learn,grat,diary,total,done };
+}
+function buildSliders() {
+  document.getElementById('loa-sliders').innerHTML = LOA_QS.map((lbl,i)=>`<div class="field"><label>${lbl}</label><div class="range-wrap"><input type="range" min="1" max="10" value="5" id="lq${i}" oninput="updateRange('lq${i}');saveCurrentEntry()"><span class="range-val" id="val-lq${i}">5</span></div></div>`).join('');
+  document.getElementById('mind-sliders').innerHTML = MIND_QS.map((lbl,i)=>`<div class="field"><label>${lbl}</label><div class="range-wrap"><input type="range" min="1" max="10" value="5" id="mq${i}" oninput="updateRange('mq${i}');saveCurrentEntry()"><span class="range-val" id="val-mq${i}">5</span></div></div>`).join('');
+}
+function updateRange(id){ const el=document.getElementById(id),v=document.getElementById('val-'+id); if(el&&v) v.textContent=el.value; }
+function loadEntryToForm(){
+  const e=getEntry(activeDate);
+  e.loa.q.forEach((v,i)=>{const el=document.getElementById('lq'+i);if(el){el.value=v;updateRange('lq'+i);}});
+  document.getElementById('loa-journal').value=e.loa.journal;
+  ['what','reality','avoid','uncomf','worry','faced'].forEach(k=>document.getElementById('fear-'+k).value=e.fear[k]||'');
+  document.getElementById('fear-rating').value=e.fear.rating;updateRange('fear-rating');
+  e.mind.q.forEach((v,i)=>{const el=document.getElementById('mq'+i);if(el){el.value=v;updateRange('mq'+i);}});
+  document.getElementById('mind-rating').value=e.mind.rating;updateRange('mind-rating');
+  ['skill','task','big','mlearn','goal'].forEach(k=>document.getElementById('learn-'+k).value=e.learn[k]||'');
+  renderMultiList('learnings',e.learn.learnings);renderMultiList('achievements',e.learn.achievements);
+  ['1','2','3'].forEach(k=>document.getElementById('grat-'+k).value=e.grat['g'+k]||'');
+  ['person','granted','moment','why'].forEach(k=>document.getElementById('grat-'+k).value=e.grat[k]||'');
+  ['how','best','self','intent','free'].forEach(k=>document.getElementById('diary-'+k).value=e.diary[k]||'');
+  document.getElementById('diary-autosave-meta').textContent=e.diary.updatedAt?`Saved: ${e.diary.updatedAt}`:'Auto-saved locally';
+  renderHome();renderGratitudeHistory();renderDiaryHistory();
+}
+function saveCurrentEntry(show=false){
+  const cur=getEntry(activeDate);
+  cur.loa.q=LOA_QS.map((_,i)=>Number(document.getElementById('lq'+i).value));
+  cur.loa.journal=document.getElementById('loa-journal').value;
+  if(document.getElementById('track-loa').style.display!=='none'||cur.loa.journal.trim()) cur.loa.touched=true;
+  ['what','reality','avoid','uncomf','worry','faced'].forEach(k=>cur.fear[k]=document.getElementById('fear-'+k).value);
+  cur.fear.rating=Number(document.getElementById('fear-rating').value);
+  if(document.getElementById('track-fear').style.display!=='none'||cur.fear.what.trim()) cur.fear.touched=true;
+  cur.mind.q=MIND_QS.map((_,i)=>Number(document.getElementById('mq'+i).value));
+  cur.mind.rating=Number(document.getElementById('mind-rating').value);
+  if(document.getElementById('track-mind').style.display!=='none') cur.mind.touched=true;
+  ['skill','task','big','mlearn','goal'].forEach(k=>cur.learn[k]=document.getElementById('learn-'+k).value);
+  ['1','2','3'].forEach(k=>cur.grat['g'+k]=document.getElementById('grat-'+k).value);
+  ['person','granted','moment','why'].forEach(k=>cur.grat[k]=document.getElementById('grat-'+k).value);
+  ['how','best','self','intent','free'].forEach(k=>cur.diary[k]=document.getElementById('diary-'+k).value);
+  cur.diary.updatedAt=new Date().toLocaleString();
+  entries[activeDate]=cur;
+  localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));
+  renderHome();renderCalendar();
+  if(show) toast('Saved!');
+}
+function addMultiItem(key,id){const inp=document.getElementById(id),v=inp.value.trim();if(!v)return;const cur=getEntry(activeDate);cur.learn[key].push(v);entries[activeDate]=cur;localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));inp.value='';renderMultiList(key,cur.learn[key]);renderHome();}
+function removeMultiItem(key,i){const cur=getEntry(activeDate);cur.learn[key].splice(i,1);entries[activeDate]=cur;localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));renderMultiList(key,cur.learn[key]);renderHome();}
+function renderMultiList(key,arr){document.getElementById('list-'+key).innerHTML=arr.map((x,i)=>`<div class="chip-item"><span>${x}</span><button onclick="removeMultiItem('${key}',${i})">×</button></div>`).join('');}
+function renderHome(){
+  const s=calcScores(getEntry(activeDate));
+  document.getElementById('home-score').textContent=s.total;
+  document.getElementById('home-score-badge').textContent=`${s.total}/100`;
+  document.getElementById('home-done').textContent=`${s.done}/6`;
+  document.getElementById('home-date-label').textContent=activeDate;
+  document.getElementById('home-pending').textContent=s.diary===0?'Pending: Night Diary':'Night Diary completed';
+  ['loa','fear','mind','learn','grat','diary'].forEach(k=>{const max={loa:20,fear:15,mind:20,learn:20,grat:15,diary:10}[k];document.getElementById('pts-'+k).textContent=`${s[k]}/${max}`;});
+  let streak=0,d=new Date();while(true){const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;if(entries[ds]&&calcScores(getEntry(ds)).total>0){streak++;d.setDate(d.getDate()-1);}else break;}
+  document.getElementById('home-streak').textContent=streak;
+  const m=activeDate.slice(0,7),ms=Object.keys(entries).filter(k=>k.startsWith(m)).map(k=>calcScores(getEntry(k)).total).filter(x=>x>0);
+  document.getElementById('home-month-avg').textContent=ms.length?Math.round(ms.reduce((a,b)=>a+b,0)/ms.length):0;
+  const cats=[['LOA',s.loa,20],['Fear',s.fear,15],['Mind',s.mind,20],['Learn',s.learn,20],['Gratitude',s.grat,15],['Diary',s.diary,10]];
+  document.getElementById('score-breakdown-list').innerHTML=cats.map(([n,v,m])=>`<div class="bar-item"><div class="bar-head"><span>${n}</span><span>${v}/${m}</span></div><div class="bar-track"><div class="bar-fill" style="width:${(v/m)*100}%"></div></div></div>`).join('');
+  document.getElementById('home-quote').textContent=`"${QUOTES[new Date(activeDate+'T00:00:00').getDate()%QUOTES.length]}"`;
+}
+function switchTab(n){document.querySelectorAll('.tab-view').forEach(e=>e.classList.remove('active'));document.querySelectorAll('.nav-btn').forEach(e=>e.classList.remove('active'));document.getElementById('tab-'+n).classList.add('active');document.getElementById('nav-'+n).classList.add('active');if(n==='progress'){renderCharts();renderComparison();}if(n==='diary'){renderCalendar();renderDiaryHistory();}}
+function openTrack(p){switchTab('track');document.querySelectorAll('.track-pane').forEach(e=>e.style.display='none');document.querySelectorAll('.pill-bar .pill').forEach(e=>e.classList.remove('active'));document.getElementById('track-'+p).style.display='block';document.getElementById('pill-'+p).classList.add('active');}
+function changeActiveDate(v){if(!v)return;activeDate=v;loadEntryToForm();renderCalendar();}
+function goToday(){activeDate=todayStr();document.getElementById('active-date').value=activeDate;loadEntryToForm();renderCalendar();}
+function deleteCurrentDay(){delete entries[activeDate];localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));loadEntryToForm();renderCalendar();toast('Deleted');}
+function renderCalendar(){
+  const mVal=document.getElementById('cal-month').value||activeDate.slice(0,7);document.getElementById('cal-month').value=mVal;
+  const[y,m]=mVal.split('-').map(Number),first=new Date(y,m-1,1).getDay(),days=new Date(y,m,0).getDate();
+  let html=['S','M','T','W','T','F','S'].map(d=>`<div class="cal-dow">${d}</div>`).join('');
+  for(let i=0;i<first;i++)html+=`<div class="cal-day empty"></div>`;
+  for(let d=1;d<=days;d++){const ds=`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,sc=entries[ds]?calcScores(getEntry(ds)).total:0;html+=`<div class="cal-day ${sc>0?'has-entry':''} ${ds===activeDate?'selected':''}" onclick="document.getElementById('active-date').value='${ds}';changeActiveDate('${ds}')">${d}${sc>0?`<small>${sc}</small>`:''}</div>`;}
+  document.getElementById('cal-grid').innerHTML=html;
+}
+function renderGratitudeHistory(){const q=(document.getElementById('grat-search').value||'').toLowerCase();const items=Object.keys(entries).sort().reverse().filter(k=>{const g=entries[k].grat||{};const t=`${g.g1||''} ${g.g2||''} ${g.g3||''} ${g.why||''}`.toLowerCase();return t.trim()&&(!q||t.includes(q));});document.getElementById('grat-history-list').innerHTML=items.map(k=>`<div class="history-item"><small>${k}</small><div>${[entries[k].grat.g1,entries[k].grat.g2,entries[k].grat.g3].filter(Boolean).join(' • ')}</div></div>`).join('');}
+function renderDiaryHistory(){const q=(document.getElementById('diary-search').value||'').toLowerCase();const items=Object.keys(entries).sort().reverse().filter(k=>{const d=entries[k].diary||{};const t=`${d.how||''} ${d.free||''}`.toLowerCase();return t.trim()&&(!q||t.includes(q));});document.getElementById('diary-history-list').innerHTML=items.map(k=>`<div class="history-item" onclick="document.getElementById('active-date').value='${k}';changeActiveDate('${k}')"><small>${k}</small><div>${entries[k].diary.how||entries[k].diary.free.slice(0,70)}</div></div>`).join('');}
+function setRange(r){chartRange=r;[7,30,90,365].forEach(x=>document.getElementById('rng-'+x).classList.toggle('active',x===r));renderCharts();}
+function renderCharts(){
+  const labels=[],data=[],sums=[0,0,0,0,0,0];let cnt=0;const t=new Date();
+  for(let i=chartRange-1;i>=0;i--){const d=new Date(t);d.setDate(t.getDate()-i);const ds=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;labels.push(ds.slice(5));if(entries[ds]){const s=calcScores(getEntry(ds));data.push(s.total);[s.loa,s.fear,s.mind,s.learn,s.grat,s.diary].forEach((v,idx)=>sums[idx]+=v);cnt++;}else data.push(0);}
+  if(trendChartObj)trendChartObj.destroy();
+  trendChartObj=new Chart(document.getElementById('trendChart'),{type:'line',data:{labels,datasets:[{data,borderColor:'#1b4332',backgroundColor:'rgba(201,162,39,0.2)',fill:true,tension:0.35}]},options:{scales:{y:{min:0,max:100}},plugins:{legend:{display:false}}}});
+  const den=cnt||1;if(catChartObj)catChartObj.destroy();
+  catChartObj=new Chart(document.getElementById('catChart'),{type:'bar',data:{labels:['LOA','Fear','Mind','Learn','Grat','Diary'],datasets:[{data:sums.map(v=>+(v/den).toFixed(1)),backgroundColor:['#1b4332','#2d6a4f','#40916c','#c9a227','#b08d22','#102a1f']}]},options:{scales:{y:{min:0,max:20}},plugins:{legend:{display:false}}}});
+}
+function renderComparison(){const m1=document.getElementById('cmp-m1').value,m2=document.getElementById('cmp-m2').value;const avg=m=>!m?0:(arr=>arr.length?Math.round(arr.reduce((a,b)=>a+b,0)/arr.length):0)(Object.keys(entries).filter(k=>k.startsWith(m)).map(k=>calcScores(getEntry(k)).total));document.getElementById('cmp-result').textContent=`${m1||'M1'}: ${avg(m1)} | ${m2||'M2'}: ${avg(m2)}`;}
+function startBreathing(){stopBreathing();const ph=[['Inhale',1.25],['Hold',1.25],['Exhale',0.9],['Hold',0.9]];let i=0;const c=document.getElementById('breath-circle'),s=document.getElementById('breath-step');const run=()=>{c.textContent=ph[i][0];c.style.transform=`scale(${ph[i][1]})`;s.textContent=ph[i][0]+' (4s)';i=(i+1)%4;};run();breathTimer=setInterval(run,4000);}
+function stopBreathing(){if(breathTimer)clearInterval(breathTimer);const c=document.getElementById('breath-circle');c.textContent='Ready';c.style.transform='scale(1)';}
+function saveSettings(){localStorage.setItem(SETTINGS_KEY,JSON.stringify(settings));toast('Saved');}
+function setPin(){const p=document.getElementById('new-pin').value.trim();if(!/^\d{4}$/.test(p))return toast('4 digits only');settings.pin=p;saveSettings();document.getElementById('new-pin').value='';}
+function clearPin(){settings.pin='';saveSettings();}
+function unlockApp(){if(document.getElementById('pin-input').value===settings.pin)document.getElementById('pin-overlay').classList.remove('active');else document.getElementById('pin-error').textContent='Wrong PIN';}
+function exportJSON(){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({entries,settings},null,2)],{type:'application/json'}));a.download=`my-better-self-${todayStr()}.json`;a.click();}
+function exportCSV(){const rows=[['Date','Total','LOA','Fear','Mind','Learn','Grat','Diary']];Object.keys(entries).sort().forEach(k=>{const s=calcScores(getEntry(k));rows.push([k,s.total,s.loa,s.fear,s.mind,s.learn,s.grat,s.diary]);});const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([rows.map(r=>r.join(',')).join('\n')],{type:'text/csv'}));a.download=`my-better-self-${todayStr()}.csv`;a.click();}
+function importJSON(ev){const f=ev.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(d.entries)entries=d.entries;localStorage.setItem(STORAGE_KEY,JSON.stringify(entries));loadEntryToForm();renderCalendar();toast('Restored');}catch{toast('Invalid JSON');}};r.readAsText(f);}
+function wipeAllData(){entries={};localStorage.removeItem(STORAGE_KEY);loadEntryToForm();renderCalendar();toast('Cleared');}
+function toggleLang(){settings.lang=settings.lang==='hi'?'en':'hi';saveSettings();toast(settings.lang.toUpperCase());}
+function toast(m){const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),1800);}
+(function(){if(settings.pin)document.getElementById('pin-overlay').classList.add('active');document.getElementById('active-date').value=activeDate;const ym=activeDate.slice(0,7);['cal-month','cmp-m1','cmp-m2'].forEach(id=>document.getElementById(id).value=ym);buildSliders();loadEntryToForm();renderCalendar();})();
+</script>
+</body>
+</html>
